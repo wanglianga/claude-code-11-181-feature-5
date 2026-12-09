@@ -1,0 +1,42 @@
+{
+  "source": "上一班补录（采收日早班）",
+  "shiftId": "shift-2026-10-12-0850",
+  "records": [
+    {
+      "id": "late-0902-C-015",
+      "areaId": "AREA-C",
+      "unitId": "AREA-C-U015",
+      "gardener": "吴秧",
+      "bedCode": "Z6-11",
+      "previousShiftId": "shift-2026-10-12-0850",
+      "recordedAt": 1791799920000
+    },
+    {
+      "id": "late-0906-A-012",
+      "areaId": "AREA-A",
+      "unitId": "AREA-A-U012",
+      "gardener": "陈种",
+      "bedCode": "Z1-47",
+      "previousShiftId": "shift-2026-10-12-0850",
+      "recordedAt": 1791799980000
+    },
+    {
+      "id": "late-0902-A-001-dup",
+      "areaId": "AREA-A",
+      "unitId": "AREA-A-U001",
+      "gardener": "林畦",
+      "bedCode": "Z1-03",
+      "previousShiftId": "shift-2026-10-12-0850",
+      "recordedAt": 1791799920000
+    },
+    {
+      "id": "late-0940-current-window",
+      "areaId": "AREA-A",
+      "unitId": "AREA-A-U003",
+      "gardener": "沈青",
+      "bedCode": "Z1-06",
+      "previousShiftId": "shift-2026-10-12-0930",
+      "recordedAt": 1791800400000
+    }
+  ]
+}

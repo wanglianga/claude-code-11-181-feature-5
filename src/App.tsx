@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { StoreContext } from './state/context';
 import { GardenStore } from './state/GardenStore';
 import { useEngineState } from './state/useEngineState';
@@ -7,6 +7,9 @@ import ConflictDialog from './components/ConflictDialog';
 import RegisterView from './views/RegisterView';
 import TodoView from './views/TodoView';
 import OpsView from './views/OpsView';
+import PickupView from './views/PickupView';
+import { PickupSession, installPickupDebug } from './state/pickupSession';
+import { ensureOfflineShell, useOfflineShell, type ShellState } from './state/shell';
 import { buildDemoTsv, parseTsv } from './core/clipboard';
 import { planPaste } from './core/engine';
 import {
@@ -19,11 +22,12 @@ import {
   type PasteCellVerdict,
 } from './core/types';
 
-type Tab = 'grid' | 'register' | 'todo' | 'ops';
+type Tab = 'grid' | 'register' | 'todo' | 'ops' | 'pickup';
 
 declare global {
   interface Window {
     __gardenStore?: GardenStore;
+    __gardenShell?: ShellState;
   }
 }
 
@@ -36,7 +40,26 @@ export default function App() {
   const storeRef = useRef<GardenStore | null>(null);
   if (!storeRef.current) storeRef.current = new GardenStore();
   const store = storeRef.current;
+  const sessionRef = useRef<PickupSession | null>(null);
+  if (!sessionRef.current) sessionRef.current = new PickupSession();
+  const pickup = sessionRef.current;
   const state = useEngineState(store);
+
+  const [shell, setShell] = useState<ShellState>({ status: 'pending' });
+  const [online, setOnline] = useState(() => (typeof navigator === 'undefined' ? true : navigator.onLine));
+
+  useEffect(() => {
+    void ensureOfflineShell();
+    const onOnline = () => setOnline(navigator.onLine);
+    window.addEventListener('online', onOnline);
+    window.addEventListener('offline', onOnline);
+    return () => {
+      window.removeEventListener('online', onOnline);
+      window.removeEventListener('offline', onOnline);
+    };
+  }, []);
+  const onShellChange = useCallback((s: ShellState) => setShell(s), []);
+  useOfflineShell(onShellChange);
 
   const [hydrated, setHydrated] = useState(false);
   const [tab, setTab] = useState<Tab>('grid');
@@ -58,13 +81,19 @@ export default function App() {
     void store.hydrate().then(() => setHydrated(true));
   }, [store]);
 
+  // 启动即恢复本班领用（供断网冷开在 1 秒内可办理）
+  useEffect(() => {
+    void pickup.hydrate();
+  }, [pickup]);
+
   // 受控调试/自动化钩子：供 E2E 直接读取引擎有效记录与事件日志
   useEffect(() => {
     window.__gardenStore = store;
+    installPickupDebug(pickup);
     return () => {
       delete window.__gardenStore;
     };
-  }, [store]);
+  }, [store, pickup]);
 
   useEffect(() => {
     try {
@@ -201,6 +230,7 @@ export default function App() {
               ['register', '登记/领畦'],
               ['todo', '待办小计'],
               ['ops', '操作与撤销'],
+              ['pickup', '当班领用'],
             ] as Array<[Tab, string]>).map(([k, label]) => (
               <button key={k} className={tab === k ? 'active' : ''} onClick={() => setTab(k)} data-testid={`tab-${k}`}>
                 {label}
@@ -241,7 +271,8 @@ export default function App() {
             复位
           </button>
           <span className="hint">
-            当前园友：{gardener} · 标签页 {store.tabId} · 关账列 D{CLOSE_DAY_INDEX + 1} 全员只读
+            当前园友：{gardener} · 标签页 {store.tabId} · 关账列 D{CLOSE_DAY_INDEX + 1} 全员只读 ·{' '}
+            {shell.status === 'ready' ? `离线壳 ${shell.buildId || '就绪'}` : shell.status === 'disabled' ? '开发模式（离线壳未启用）' : '离线壳准备中'}
           </span>
         </div>
 
@@ -277,6 +308,9 @@ export default function App() {
             />
           )}
           {tab === 'ops' && <OpsView store={store} onToast={showToast} />}
+          {tab === 'pickup' && (
+            <PickupView store={store} session={pickup} shell={shell} online={online} onToast={showToast} />
+          )}
         </div>
 
         {dialog && (

@@ -5,11 +5,12 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build",
+    "build": "tsc --noEmit && vite build && node scripts/stamp-sw.mjs",
     "preview": "vite preview --host --port 8080",
     "test": "vitest run",
     "test:watch": "vitest",
-    "e2e": "playwright test --config=e2e/playwright.config.ts"
+    "e2e": "playwright test --config=e2e/playwright.config.ts",
+    "test:pickup": "GARDEN_BUILD_A=$(node -e \"console.log(require('./dist/shell-manifest.json').buildId)\") playwright test --config=e2e/playwright.config.ts e2e/pickup.spec.ts"
   },
   "dependencies": {
     "react": "^18.3.1",

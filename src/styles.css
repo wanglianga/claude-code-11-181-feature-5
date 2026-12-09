@@ -536,3 +536,54 @@ table.todo tr.garden td {
   z-index: 30;
   font-size: 12px;
 }
+
+/* ---------- 当班领用 ---------- */
+.pill-ok { background: var(--accent-soft); color: var(--accent); }
+.pill-warn { background: var(--warn-soft); color: var(--warn); }
+.pill-bad { background: var(--danger-soft); color: var(--danger); }
+.pickup-panel { padding-bottom: 40px; }
+.pickup-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.pickup-head h2 { margin: 0; display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.pickup-flags { display: flex; gap: 6px; flex-wrap: wrap; }
+.pickup-metrics { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+.pickup-metrics > div {
+  flex: 1 1 120px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 7px 8px 7px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+.pickup-metrics span { color: var(--muted); font-size: 11px; }
+.pickup-metrics b { font-size: 15px; font-variant-numeric: tabular-nums; }
+.pickup-metrics small { color: var(--muted); font-size: 10px; }
+.area-grid { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+.area-card {
+  flex: 1 1 240px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 12px 14px;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.area-card.confirmed { border-left: 4px solid var(--accent); }
+.area-card.unconfirmed { border-left: 4px solid var(--warn); background: repeating-linear-gradient(45deg, #fffdf9, #fffdf9 10px, #fdf5e8 10px, #fdf5e8 20px); }
+.area-title { font-weight: 700; font-size: 14px; }
+.area-title small { color: var(--muted); font-weight: 400; font-size: 11px; }
+.area-count { font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.area-count.unconfirmed { font-size: 14px; color: var(--warn); }
+.pickup-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 10px; }
+.roster { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+.roster-chip { font-size: 11px; border-radius: 999px; padding: 3px 10px; }
+.roster-chip.eligible { color: var(--accent); border-color: var(--accent); background: var(--accent-soft); }
+.roster-chip.inactive, .roster-chip.unknown { color: var(--danger); border-color: var(--danger); background: var(--danger-soft); }
+.roster-chip.wrong-area { color: var(--warn); border-color: var(--warn); background: var(--warn-soft); }
+.sync-result { margin-top: 10px; border-top: 1px dashed var(--line); padding-top: 10px; display: flex; flex-direction: column; gap: 5px; }
+.pickup-log { color: var(--muted); font-size: 12px; padding: 2px 4px; }
+table.todo.compact th, table.todo.compact td { padding: 4px 8px; font-size: 11px; }
+.pickup-panel .card h2 .hint { font-weight: 400; font-size: 11px; color: var(--muted); }
